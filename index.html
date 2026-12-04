@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A procedural Christmas tree scene with aurora, snow and starlight."
+    />
+    <meta name="theme-color" content="#020713" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Merry Christmas｜代码圣诞树" />
+    <meta
+      property="og:description"
+      content="极光夜空、粒子圣诞树与湖面倒影。点开，收下这棵会发光的圣诞树。"
+    />
+    <meta
+      property="og:image"
+      content="https://xl7621.github.io/merry-christmas-tree/share.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="https://xl7621.github.io/merry-christmas-tree/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="data:," />
+    <title>Merry Christmas</title>
+    <style>
+      @font-face {
+        font-family: "Great Vibes";
+        src: url("./assets/great-vibes.ttf") format("truetype");
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: dark;
+        background: #020713;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 50% 35%, #07152b 0%, #020713 48%, #01040b 100%);
+      }
+
+      body {
+        color: #effcff;
+        font-family: Georgia, "Times New Roman", serif;
+      }
+
+      #scene {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        outline: none;
+      }
+
+      .vignette {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background:
+          linear-gradient(180deg, rgba(0, 3, 13, 0.14), transparent 20%, transparent 74%, rgba(0, 2, 8, 0.3)),
+          radial-gradient(ellipse at center, transparent 44%, rgba(0, 2, 10, 0.45) 100%);
+      }
+
+      .grain {
+        position: fixed;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        opacity: 0.075;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.72'/%3E%3C/svg%3E");
+        mix-blend-mode: soft-light;
+      }
+
+      .code-ghost {
+        position: fixed;
+        top: 9vh;
+        left: max(24px, 4.5vw);
+        z-index: 4;
+        width: min(30rem, 32vw);
+        margin: 0;
+        color: rgba(208, 230, 247, 0.28);
+        font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+        font-size: 0.68rem;
+        line-height: 1.75;
+        letter-spacing: 0;
+        white-space: pre;
+        text-shadow: 0 0 16px rgba(112, 203, 255, 0.18);
+        pointer-events: none;
+        user-select: none;
+        mask-image: linear-gradient(180deg, #000 0%, #000 76%, transparent 100%);
+      }
+
+      .title-wrap {
+        position: fixed;
+        right: 0;
+        bottom: 4.8vh;
+        left: 0;
+        z-index: 5;
+        display: flex;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .title {
+        margin: 0;
+        padding: 0 1rem;
+        color: #f8fdff;
+        font-family: "Great Vibes", "Segoe Script", cursive;
+        font-size: 7.4rem;
+        font-weight: 400;
+        line-height: 0.88;
+        letter-spacing: 0;
+        text-align: center;
+        text-shadow:
+          0 0 10px rgba(255, 255, 255, 0.56),
+          0 0 24px rgba(108, 200, 255, 0.3),
+          0 0 48px rgba(85, 158, 255, 0.16);
+        opacity: 0;
+        transform: translateY(16px);
+        transition:
+          opacity 1500ms ease,
+          transform 1800ms cubic-bezier(0.2, 0.72, 0.16, 1);
+      }
+
+      body.is-revealed .title {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @media (max-width: 760px) {
+        .code-ghost {
+          display: none;
+        }
+
+        .title {
+          font-size: 4.25rem;
+          padding: 0 0.75rem;
+        }
+
+        .title-wrap {
+          bottom: 5.4vh;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .title {
+          transition-duration: 1ms;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="粒子圣诞树、极光与雪夜湖面的动画"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <pre class="code-ghost" aria-hidden="true">def ember(speed, angle, age):
+    reach = 1 - exp(-1.6 * age)
+    x = speed * cos(angle) * reach
+    y = speed * sin(angle) * reach
+    return x, y + 0.14 * age ** 2
+
+def bloom(distance, radius):
+    falloff = distance / radius
+    return exp(-falloff ** 2)
+
+def starlight(angle, time):
+    pulse = 0.86 + 0.14 * cos(time)
+    rays = abs(cos(4 * angle))
+    return pulse * rays ** 12
+
+def garland(height, time):
+    turn = 10 * pi * height
+    phase = turn + time * 0.25
+    radius = 1 - height
+    return radius * cos(phase), height
+
+def snowflake(index, time, height):
+    drift = sin(index * 2.1 + time * 0.18)
+    fall = (index + time * 0.03) % 1
+    return drift, height * fall
+
+def shimmer(seed, time):
+    wave = 0.5 + 0.5 * sin(seed + time)
+    return 0.2 + 0.8 * wave ** 6</pre>
+    <div class="title-wrap">
+      <h1 class="title">我的宝 永远爱你</h1>
+    </div>
+    <p class="sr-only">按 R 键可重新播放动画。</p>
+    <noscript>请启用 JavaScript 以播放动画。</noscript>
+    <script src="./app.js"></script>
+  </body>
+</html>
